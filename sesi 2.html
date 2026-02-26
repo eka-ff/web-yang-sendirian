@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>sesi 2</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f0f4f8;
+            padding: 20px;
+        }
+
+        .game-section {
+            max-width: 500px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        h2 {
+            color: #2d3748;
+            margin-bottom: 20px;
+        }
+
+        .status {
+            font-size: 1.2rem;
+            color: #2d3748;
+            margin-bottom: 15px;
+            padding: 10px;
+            border-radius: 5px;
+            background-color: #f7fafc;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 100px);
+            gap: 8px;
+            margin: 0 auto 20px;
+            justify-content: center;
+        }
+
+        .cell {
+            width: 100px;
+            height: 100px;
+            background-color: #ffffff;
+            border: 2px solid #4a5568;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .cell:hover {
+            background-color: #e2e8f0;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .restart-btn, .nav-btn {
+            padding: 10px 20px;
+            font-size: 1rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            text-decoration: none;
+            color: white;
+        }
+
+        .restart-btn {
+            background-color: #3182ce;
+        }
+
+        .restart-btn:hover {
+            background-color: #2b6cb0;
+        }
+
+        .nav-btn {
+            background-color: #805ad5;
+        }
+
+        .nav-btn:hover {
+            background-color: #6b46c1;
+        }
+
+        @media (max-width: 400px) {
+            .board {
+                grid-template-columns: repeat(3, 80px);
+            }
+
+            .cell {
+                width: 80px;
+                height: 80px;
+                font-size: 2rem;
+            }
+
+            .btn-group {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+        h1 {
+            text-align: center;
+            animation: zoom 2s ease-out forwards;
+        }
+        @keyframes zoom {
+            from {
+                transform: scale(0.2);
+        }
+        to {
+            transform: scale(1);
+        }
+    }
+        h1 {
+            color: #3182ce;
+        }    
+    </style>
+</head>
+<body>
+
+    <h1>mau ke hlm lain atau mau main dulu</h1>
+    <div class="game-section">
+        <h2>Tiktaktoe Lawan Robot</h2>
+        <div class="status" id="gameStatus">Giliran Anda (X)</div>
+        <div class="board" id="gameBoard"></div>
+        
+        <!-- TOMBOL PINDAH ADA DISINI!!! -->
+        <div class="btn-group">
+            <button class="restart-btn" id="restartBtn">Mulai Ulang</button>
+            <!-- Ganti href="https://alamat-halaman-lainmu.com" dengan alamat yang kamu mau ya! -->
+            <a href="sesi 3.html" class="nav-btn">Ke Halaman Lain</a>
+        </div>
+    </div>
+
+    <script>
+        const board = document.getElementById('gameBoard');
+        const statusText = document.getElementById('gameStatus');
+        const restartBtn = document.getElementById('restartBtn');
+        let gameActive = true;
+        let currentPlayer = 'X';
+        let gameState = ['', '', '', '', '', '', '', '', ''];
+
+        const winningConditions = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8],
+            [0, 3, 6], [1, 4, 7], [2, 5, 8],
+            [0, 4, 8], [2, 4, 6]
+        ];
+
+        function initializeBoard() {
+            board.innerHTML = '';
+            gameState = ['', '', '', '', '', '', '', '', ''];
+            gameActive = true;
+            currentPlayer = 'X';
+            statusText.textContent = 'Giliran Anda (X)';
+            
+            for (let i = 0; i < 9; i++) {
+                const cell = document.createElement('div');
+                cell.classList.add('cell');
+                cell.dataset.index = i;
+                cell.addEventListener('click', handleCellClick);
+                board.appendChild(cell);
+            }
+        }
+
+        function handleCellClick(e) {
+            const cellIndex = parseInt(e.target.dataset.index);
+            
+            if (gameState[cellIndex] !== '' || !gameActive) return;
+            
+            updateCell(e.target, cellIndex);
+            checkGameResult();
+            
+            if (gameActive) {
+                robotMove();
+            }
+        }
+
+        function updateCell(cell, index) {
+            gameState[index] = currentPlayer;
+            cell.textContent = currentPlayer;
+        }
+
+        function robotMove() {
+            currentPlayer = 'O';
+            statusText.textContent = 'Giliran Robot (O)';
+            
+            let emptyCells = gameState.map((val, idx) => val === '' ? idx : null).filter(idx => idx !== null);
+            let randomIndex = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+            
+            setTimeout(() => {
+                const cell = board.children[randomIndex];
+                updateCell(cell, randomIndex);
+                checkGameResult();
+                if (gameActive) {
+                    currentPlayer = 'X';
+                    statusText.textContent = 'Giliran Anda (X)';
+                }
+            }, 800);
+        }
+
+        function checkGameResult() {
+            let roundWon = false;
+            let winningCombo = null;
+
+            for (let condition of winningConditions) {
+                const [a, b, c] = condition;
+                if (gameState[a] && gameState[a] === gameState[b] && gameState[a] === gameState[c]) {
+                    roundWon = true;
+                    winningCombo = condition;
+                    break;
+                }
+            }
+
+            if (roundWon) {
+                gameActive = false;
+                statusText.textContent = currentPlayer === 'X' ? 'Selamat, Anda Menang! 🎉' : 'Robot Menang 😢';
+                highlightWinningCells(winningCombo);
+                return;
+            }
+
+            let roundDraw = !gameState.includes('');
+            if (roundDraw) {
+                gameActive = false;
+                statusText.textContent = 'Permainan Seri! 🤝';
+                return;
+            }
+        }
+
+        function highlightWinningCells(combo) {
+            combo.forEach(index => {
+                board.children[index].style.backgroundColor = '#38a169';
+                board.children[index].style.color = 'white';
+            });
+        }
+
+        restartBtn.addEventListener('click', initializeBoard);
+        initializeBoard();
+    </script>
+</body>
+</html>

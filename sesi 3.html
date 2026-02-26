@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>sesi 3</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f0f4f8;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .game-container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+            max-width: 450px;
+            width: 100%;
+            text-align: center;
+        }
+
+        h1 {
+            color: #2d3748;
+            margin-bottom: 25px;
+            font-size: 1.8rem;
+        }
+
+        .score-board {
+            background-color: #f7fafc;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            font-size: 1.1rem;
+        }
+
+        .score-board p {
+            color: #4a5568;
+            margin: 5px 0;
+        }
+
+        .score-board .win-count {
+            color: #2f855a;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .choices {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .choice-btn {
+            width: 100px;
+            height: 100px;
+            border: none;
+            border-radius: 50%;
+            background-color: #3182ce;
+            color: white;
+            font-size: 2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .choice-btn:hover {
+            background-color: #2b6cb0;
+            transform: scale(1.05);
+        }
+
+        .result {
+            font-size: 1.2rem;
+            color: #2d3748;
+            margin-bottom: 20px;
+            min-height: 25px;
+        }
+
+        .next-page-btn {
+            padding: 10px 25px;
+            background-color: #805ad5;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            text-decoration: none;
+            display: none; /* Awalnya disembunyikan */
+        }
+
+        .next-page-btn:hover {
+            background-color: #6b46c1;
+        }
+
+        @media (max-width: 400px) {
+            .choice-btn {
+                width: 80px;
+                height: 80px;
+                font-size: 1.5rem;
+            }
+
+            h1 {
+                font-size: 1.5rem;
+            }
+        }
+
+        body {
+            display: grid;
+            justify-content: center;
+        }
+
+        h2 {
+            text-align: center;
+            animation: zoom 2s ease-out forwards;
+        }
+        @keyframes zoom {
+            from {
+                transform: scale(0.2);
+        }
+        to {
+           transform: scale(1);
+        }
+       }
+    </style>
+</head>
+<body>
+
+    <h2>gunting batu kertas klo menang 5 kali bakaln ada tombol ke sesi 4</h2>
+    <h2>ini masih ada error jadi ngasal aja</h2>
+
+    <div class="game-container">
+        <h1>Batu 🪨 Gunting ✂️ Kertas 📄</h1>
+        
+        <div class="score-board">
+            <p>Skor Anda: <span id="playerScore">0</span></p>
+            <p>Skor Komputer: <span id="compScore">0</span></p>
+            <p>Jumlah Kemenangan: <span class="win-count" id="winCount">0</span>/5</p>
+        </div>
+
+        <div class="choices">
+            <button class="choice-btn" data-choice="batu">🪨</button>
+            <button class="choice-btn" data-choice="gunting">✂️</button>
+            <button class="choice-btn" data-choice="kertas">📄</button>
+        </div>
+
+        <div class="result" id="resultText">Pilih pilihanmu!</div>
+
+        <!-- Tombol muncul jika menang 5 kali -->
+        <a href="sesi 4.html" class="next-page-btn" id="nextBtn">Ke Halaman Selanjutnya</a>
+    </div>
+
+    <script>
+        // Elemen DOM
+        const choiceBtns = document.querySelectorAll('.choice-btn');
+        const playerScoreEl = document.getElementById('playerScore');
+        const compScoreEl = document.getElementById('compScore');
+        const winCountEl = document.getElementById('winCount');
+        const resultTextEl = document.getElementById('resultText');
+        const nextBtnEl = document.getElementById('nextBtn');
+
+        // Variabel skor
+        let playerScore = 0;
+        let compScore = 0;
+        let winCount = 0;
+        const requiredWins = 5;
+
+        // Pilihan komputer
+        function getCompChoice() {
+            const choices = ['batu', 'gunting', 'kertas'];
+            const randomIdx = Math.floor(Math.random() * 3);
+            return choices[randomIdx];
+        }
+
+        // Tentukan pemenang
+        function determineWinner(playerChoice, compChoice) {
+            if (playerChoice === compChoice) return 'seri';
+            
+            if (
+                (playerChoice === 'batu' && compChoice === 'gunting') ||
+                (playerChoice === 'gunting' && compChoice === 'kertas') ||
+                (playerChoice === 'kertas' && compChoice === 'batu')
+            ) {
+                return 'player';
+            } else {
+                return 'comp';
+            }
+        }
+
+        // Update tampilan
+        function updateUI(winner, playerChoice, compChoice) {
+            const icons = { batu: '🪨', gunting: '✂️', kertas: '📄' };
+            
+            if (winner === 'player') {
+                playerScore++;
+                winCount++;
+                resultTextEl.innerHTML = "Anda menang! Anda pilih ${icons[playerChoice]}, Komputer pilih ${icons[compChoice]};"
+                resultTextEl.style.color = '#2f855a';
+            } else if (winner === 'comp') {
+                compScore++;
+                resultTextEl.innerHTML = "Komputer menang! Anda pilih ${icons[playerChoice]}, Komputer pilih ${icons[compChoice]};"
+                resultTextEl.style.color = '#e53e3e';
+            } else {
+                resultTextEl.innerHTML = "Seri! Kedua nya pilih ${icons[playerChoice]};"
+                resultTextEl.style.color = '#2d3748';
+            }
+
+            // Update skor
+            playerScoreEl.textContent = playerScore;
+            compScoreEl.textContent = compScore;
+            winCountEl.textContent = winCount;
+
+            // Tampilkan tombol jika menang 5 kali
+            if (winCount >= requiredWins) {
+                nextBtnEl.style.display = 'inline-block';
+                resultTextEl.innerHTML += '<br>Selamat! Anda menang 5 kali!';
+            }
+        }
+
+        // Event klik pilihan
+        choiceBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const playerChoice = btn.dataset.choice;
+                const compChoice = getCompChoice();
+                const winner = determineWinner(playerChoice, compChoice);
+                updateUI(winner, playerChoice, compChoice);
+            });
+        });
+    </script>
+</body>
+</html>

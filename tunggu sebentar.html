@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>memasuki hlm soal mtk</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    background-color: #f0f0f0;
+  }
+  .progress-container {
+    width: 80%;
+    background-color: #ddd;
+    border-radius: 5px;
+    margin-bottom: 20px;
+  }
+  .progress-bar {
+    width: 0%;
+    height: 30px;
+    background-color: #4CAF50;
+    text-align: center;
+    line-height: 30px;
+    color: white;
+    border-radius: 5px;
+    transition: width 0.5s ease-in-out;
+  }
+  .next-button {
+    padding: 10px 20px;
+    font-size: 16px;
+    background-color: #008CBA;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    display: none; /* Tombol akan disembunyikan sampai progress selesai */
+    transition: background-color 0.3s ease;
+  }
+  .next-button:hover {
+    background-color: #005f7a;
+  }
+  img {
+    width: 200px;
+    animation: masuk 1.2s ease-out forwards;
+  }
+  @keyframes masuk {
+    from {
+      opacity: 0;
+      transform: translatey(40px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0px);
+    }
+  }
+         h2 {
+        text-align: center;
+        animation: zoom 2s ease-out forwards;
+       }
+       @keyframes zoom {
+        from {
+            transform: scale(0.2);
+
+       }
+       to {
+        transform: scale(1);
+    }
+}
+</style>
+</head>
+<body>
+
+<h1>harus mengnunggu kaya pemancing</h1>
+<br>
+<h2>disarankan untuk kecil kan folume hp/laptop ke 50%</h2>
+<br>
+<img src="minecraft.png/minecraft.png.webp" alt="">
+
+<div class="progress-container">
+  <div class="progress-bar" id="myProgressBar">0%</div>
+</div>
+
+<button class="next-button" id="nextPageButton">Pindah Halaman</button>
+
+<!-- Elemen audio untuk suara notifikasi -->
+<audio id="notificationSound" src="mp3/WhatsApp Video 2026-02-25 at 04.16.39.mp3" preload="auto">
+
+
+
+<script>
+  let width = 0;
+  let soundPlayed = false; // Flag untuk memastikan suara hanya diputar sekali
+  const progressBar = document.getElementById("myProgressBar");
+  const nextPageButton = document.getElementById("nextPageButton");
+  const notificationSound = document.getElementById("notificationSound");
+
+  function simulateProgress() {
+    const interval = setInterval(() => {
+      if (width >= 100) {
+        clearInterval(interval);
+        nextPageButton.style.display = "block"; // Tampilkan tombol
+      } else {
+        width++;
+        progressBar.style.width = width + "%";
+        progressBar.innerHTML = width + "%";
+
+        // Cek jika sudah mencapai 50% dan suara belum diputar
+        if (width >= 50 && !soundPlayed) {
+          notificationSound.play(); // Putar suara
+          soundPlayed = true; // Set flag agar suara tidak diputar lagi
+        }
+      }
+    }, 1000); // Sesuaikan kecepatan progress di sini (milidetik)
+  }
+
+  // Mulai simulasi progress saat halaman dimuat
+  simulateProgress();
+
+  // Tambahkan event listener untuk tombol pindah halaman
+  nextPageButton.addEventListener("click", () => {
+    // Ganti URL di bawah dengan halaman tujuan Anda
+    window.location.href = "sesi 1.html"; // Contoh: pindah ke Google
+  });
+
+  
+</script>
+
+</body>
+</html>

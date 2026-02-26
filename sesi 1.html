@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>sesi 1</title>
+    <style>
+        .button-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            padding: 20px;
+            align-items: center;
+        }
+        button {
+            padding: 12px 24px;
+            font-size: 18px;
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            background-color: #4CAF50;
+            color: white;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .nav-button {
+            background-color: #45a049;
+        }
+        .nav-button:hover {
+            background-color: #45a049;
+        }
+       h1 {
+        text-align: center;
+        animation: zoom 2s ease-out forwards;
+       }
+       @keyframes zoom {
+        from {
+            transform: scale(0.2);
+
+       }
+       to {
+        transform: scale(1);
+    }
+}
+
+       h2 {
+        text-align: center;
+        animation: zoom 2s ease-out forwards;
+       }
+       @keyframes zoom {
+        from {
+            transform: scale(0.2);
+
+       }
+       to {
+        transform: scale(1);
+    }
+}
+    </style>
+</head>
+<body>
+    <h1> pencet salah satu tombol untuk berpindah ke soal</h1>
+    <h2>disarankan untuk kecilkan folume hp/laptop ke 50% </h2>
+
+
+    <div class="button-container">
+        <!-- Tombol 1 dengan Suara -->
+        <button onclick="playSound('sound1')">Tombol 1</button>
+        
+        <!-- Tombol 2 dengan Suara -->
+        <button onclick="playSound('sound2')">Tombol 2</button>
+        
+        <!-- Tombol 3 dengan Suara -->
+        <button onclick="playSound('sound3')">Tombol 3</button>
+        
+        <!-- Tombol 4 dengan Suara -->
+        <button onclick="playSound('sound4')">Tombol 4</button>
+        
+        <!-- Tombol 5: Suara + Pindah Halaman -->
+        <button class="nav-button" onclick="playSoundAndNavigate()">tombol 5</button>
+    </div>
+
+    <!-- Elemen Audio -->
+    <audio id="sound1" src="mp3/bereal.mp3">
+    <audio id="sound2" src="mp3/1-000-000-000-iq.mp3">
+    <audio id="sound3" src="mp3/among-us-role-reveal-sound.mp3">
+    <audio id="sound4" src="mp3/ia-nasral-v-turbinu-samoleta.mp3">
+    <audio id="navSound" src="mp3/kasih-paham-boss.mp3">
+
+    <script>
+        // Fungsi untuk memutar suara
+        function playSound(soundId) {
+            const sound = document.getElementById(soundId);
+            sound.currentTime = 0; // Reset suara agar bisa dimainkan berulang
+            sound.play().catch(err => console.log("Gagal memutar suara:", err));
+        }
+
+        // Fungsi untuk memutar suara dan pindah halaman
+        function playSoundAndNavigate() {
+            const navSound = document.getElementById("navSound");
+            navSound.currentTime = 0;
+            navSound.play().then(() => {
+                // Tunda sedikit agar suara bisa dimulai sebelum pindah halaman
+                setTimeout(() => {
+                    window.location.href = "tiktaktoe.html"; // Ganti dengan URL tujuan Anda
+                }, 100);
+            }).catch(err => {
+                console.log("Gagal memutar suara:", err);
+                window.location.href = "sesi 2.html"; // Pindah meskipun suara gagal
+            });
+        }
+    </script>
+</body>
+</html>

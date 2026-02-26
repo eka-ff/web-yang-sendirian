@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game MTK Kelas 5</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        body {
+            background: #f0f8ff;
+            padding: 15px;
+        }
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 8px rgba(0,0,0,0.1);
+        }
+        h1 {
+            font-size: 20px;
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        .score {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            font-size: 15px;
+        }
+        .soal {
+            background: #e8f4f8;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            text-align: center;
+            font-size: 17px;
+        }
+        .opsi {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+        button {
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            color: white;
+            cursor: pointer;
+        }
+        .opsi-btn {
+            background: #3498db;
+        }
+        .opsi-btn:hover {
+            background: #2980b9;
+        }
+        .next-btn {
+            background: #2ecc71;
+            width: 100%;
+            display: none;
+        }
+        .reset-btn {
+            background: #f39c12;
+            width: 100%;
+            display: none;
+        }
+        .hasil {
+            padding: 15px;
+            border-radius: 5px;
+            text-align: center;
+            margin-bottom: 15px;
+            display: none;
+        }
+        .benar {
+            background: #d4edda;
+            color: #155724;
+        }
+        .salah {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .ending {
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 15px;
+            display: none;
+            font-size: 18px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧩 Game MTK Kelas 5</h1>
+        <h2>by cimory</h2>
+        <h6>smr.family.audio</h6>
+        
+        <div class="score">
+            <span>Benar: <span id="b">0</span>/11</span>
+            <span>Salah: <span id="s">0</span>/11</span>
+        </div>
+        
+        <div class="soal" id="soal">---</div>
+        
+        <div class="opsi" id="opsi">
+            <button class="opsi-btn">Opsi 1</button>
+            <button class="opsi-btn">Opsi 2</button>
+            <button class="opsi-btn">Opsi 3</button>
+            <button class="opsi-btn">Opsi 4</button>
+        </div>
+        
+        <div class="hasil" id="hasil"></div>
+        <div class="ending" id="ending"></div>
+        
+        <button class="next-btn" id="next">Soal Selanjutnya</button>
+        <button class="reset-btn" id="reset">Mulai Ulang</button>
+    </div>
+
+    <script>
+        // Data Soal
+        const soalList = [
+            {q:"24 apel dibagi 6 anak = ?", o:["4","5","3","6"], a:"4"},
+            {q:"36 × 12 = ?", o:["432","423","342","324"], a:"432"},
+            {q:"156 - 78 = ?", o:["88","78","68","98"], a:"78"},
+            {q:"8 × 15 = ?", o:["100","110","120","130"], a:"120"},
+            {q:"252 ÷ 9 = ?", o:["28","27","29","30"], a:"28"},
+            {q:"¾ + ¼ = ?", o:["1","½","2/4","¾"], a:"1"},
+            {q:"5m25cm dibagi 3 = ? cm", o:["175","180","165","170"], a:"175"},
+            {q:"1 buku Rp1.250, 24 buku = ?", o:["Rp30.000","Rp28.000","Rp32.000","Rp29.000"], a:"Rp30.000"},
+            {q:"⅖ × 10 = ?", o:["4","5","3","6"], a:"4"},
+            {q:"Luas kolam 12m×8m = ?", o:["96 m²","80 m²","100 m²","90 m²"], a:"96 m²"},
+            {q:"siapa nama yang membuat web ini = ?", o:["kurni","azka","zidan","cimory"], a:"cimory"}
+        ];
+
+        // Elemen HTML
+        const elSoal = document.getElementById('soal');
+        const elOpsi = document.querySelectorAll('.opsi-btn');
+        const elHasil = document.getElementById('hasil');
+        const elEnding = document.getElementById('ending');
+        const elNext = document.getElementById('next');
+        const elReset = document.getElementById('reset');
+        const elB = document.getElementById('b');
+        const elS = document.getElementById('s');
+
+        // Variabel Game
+        let nomorSoal = 0;
+        let benar = 0;
+        let salah = 0;
+
+        // Tampilkan Soal Pertama
+        tampilkanSoal();
+
+        // Fungsi Tampilkan Soal
+        function tampilkanSoal() {
+            // Reset Tampilan
+            elHasil.style.display = 'none';
+            elEnding.style.display = 'none';
+            elNext.style.display = 'none';
+            elReset.style.display = 'none';
+            
+            // Cek Apakah Sudah Selesai
+            if (nomorSoal >= 11) {
+                tampilkanEnding();
+                return;
+            }
+
+            // Tampilkan Soal & Opsi
+            const s = soalList[nomorSoal];
+            elSoal.textContent = s.q;
+            for (let i=0; i<4; i++) {
+                elOpsi[i].textContent = s.o[i];
+                elOpsi[i].style.display = 'block';
+                elOpsi[i].disabled = false;
+                elOpsi[i].onclick = function() { cekJawaban(this.textContent, s.a); }
+            }
+        }
+
+        // Fungsi Cek Jawaban
+        function cekJawaban(jawaban, benarJawab) {
+            // Nonaktifkan Semua Tombol
+            elOpsi.forEach(btn => btn.disabled = true);
+
+            // Cek Jawaban
+            if (jawaban == benarJawab) {
+                benar++;
+                elHasil.textContent = "✅ wow kamu sudah benar-benar belajar yang giat :)";
+                elHasil.className = "hasil benar";
+            } else {
+                salah++;
+                elHasil.textContent = "❌ oh kamu salah gapapa ayo lanjutkan soal jangan merasa canggung,tenang jawabannya =" + benarJawab;
+                elHasil.className = "hasil salah";
+            }
+
+            // Update Skor
+            elB.textContent = benar;
+            elS.textContent = salah;
+
+            // Tampilkan Hasil & Tombol Selanjutnya
+            elHasil.style.display = 'block';
+            elNext.style.display = 'block';
+            elNext.onclick = function() {
+                nomorSoal++;
+                tampilkanSoal();
+            }
+        }
+
+        // Fungsi Tampilkan Ending
+        function tampilkanEnding() {
+            elSoal.style.display = 'none';
+            elOpsi.forEach(btn => btn.style.display = 'none');
+            elNext.style.display = 'none';
+
+            if (benar == 10) {
+                elEnding.textContent = "🎉 SELAMAT KAMU MENDAPATKAN IQ YANG TINGGI kamu hebat! 🎉";
+                elEnding.style.background = '#d4edda';
+                elEnding.style.color = '#155724';
+            } else if (salah == 10) {
+                elEnding.textContent = "😅 SELAMAT ANDA MENDAPATKAN IQ RENDAH. Coba lagi ya jangan pernah menyarah meskipun kamu gagal tapi tetap semangat! 😅";
+                elEnding.style.background = '#f8d7da';
+                elEnding.style.color = '#721c24';
+            } else {
+                elEnding.textContent = "🏁 Selesai! anda sudah benar-benar belajar semangat ya anda sudah setengah IQ dari orang pintar 🏁";
+                elEnding.style.background = '#fff3cd';
+                elEnding.style.color = '#856404';
+            }
+
+            elEnding.style.display = 'block';
+            elReset.style.display = 'block';
+            elReset.onclick = function() {
+                nomorSoal = 0;
+                benar = 0;
+                salah = 0;
+                elB.textContent = '0';
+                elS.textContent = '0';
+                elSoal.style.display = 'block';
+                tampilkanSoal();
+            }
+        }
+        
+        
+    </script>
+</body>
+</html>
